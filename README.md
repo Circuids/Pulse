@@ -17,7 +17,7 @@
 
 It is a slim, embeddable test runner for .NET host applications — Blazor, .NET MAUI, WPF, WinForms, Avalonia, Uno, console hosts, and anything that boots an `IServiceProvider`. Pulse executes `[PulseCase]` and `[PulseMatrix]` suites in-process with the consumer's real DI graph, host services, and platform APIs, then returns a strongly-typed `TestRunReport`.
 
-> **Status:** v1 preview (`1.0.0-preview3`). The public API is intentionally small. The JSON shape of `TestRunReport` is the stability contract; changes are additive only.
+> **Status:** v1 preview (`1.0.0-preview4`). The public API is intentionally small. The JSON shape of `TestRunReport` is the stability contract; changes are additive only.
 
 ## The Problem
 
@@ -93,7 +93,7 @@ It does **not** validate implementation details. The conformance target is the o
 ## Quick Start
 
 ```pwsh
-dotnet add package Circuids.Pulse --version 1.0.0-preview3
+dotnet add package Circuids.Pulse --version 1.0.0-preview4
 ```
 
 Targets `net10.0`.
@@ -117,6 +117,22 @@ builder.Services.AddPulse(p =>
     p.AddSuite<HttpClientSuite>();
 });
 ```
+
+On Android and other hosts where the application directory is read-only, set
+`ResultsDirectory` to an absolute, app-owned writable path before running Pulse:
+
+```csharp
+builder.Services.AddPulse(p =>
+{
+    p.ResultsDirectory = Path.Combine(
+        FileSystem.Current.AppDataDirectory,
+        "Pulse",
+        "TestResults");
+    p.AddSuite<MySuite>();
+});
+```
+
+When `ResultsDirectory` is unset, Pulse preserves Microsoft.Testing.Platform's default.
 
 ### 2. Write suites
 
@@ -306,6 +322,7 @@ Use `PulseAssert` in Pulse-only suites and Pulse adapter bodies. Shared `*.TestS
 | Suite DI scope | One `AsyncServiceScope` per suite; factories and DI construction both receive the scoped provider. Scoped services dispose at the suite boundary. |
 | Scope disposal failure | Recorded as a failed `(suite scope dispose)` result; later suites continue. |
 | Test failure | The thrown exception becomes a failed `TestResult`. `RunAsync` does not throw. |
+| Results directory | Optional `PulseBuilder.ResultsDirectory`; forwarded to MTP before it initializes. Unset preserves MTP's default. |
 | Runtime skip | Throw `PulseSkipException`, call `PulseAssert.Skip(...)`, or throw xUnit's skip exception by name. |
 | Cancellation | `RunAsync(ct)` is honored between tests. Mid-test deadlines require a trailing `CancellationToken`. |
 | Timeouts | Cooperative. Pulse creates a linked token when the method declares a trailing `CancellationToken`. No thread abort. |

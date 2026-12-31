@@ -1,3 +1,11 @@
+v1.0.0-preview4
+- Adds PulseBuilder.ResultsDirectory for embedded hosts whose application directory is
+  read-only. The configured absolute path is forwarded to Microsoft.Testing.Platform
+  through --results-directory before MTP builds, allowing Android and other restricted
+  hosts to store results in an app-owned writable directory.
+- Leaving ResultsDirectory unset preserves Microsoft.Testing.Platform's default
+  results-directory behavior.
+
 v1.0.0-preview3
 - Suites now run inside a per-suite AsyncServiceScope: scoped services are fresh per
   suite and disposed at the suite boundary; factory delegates receive the scoped
