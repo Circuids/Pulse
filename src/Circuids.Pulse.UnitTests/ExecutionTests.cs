@@ -126,6 +126,32 @@ public sealed class ExecutionTests
     }
 
     [Fact]
+    public async Task Explicit_results_directory_is_created_and_run_executes()
+    {
+        var temporaryRoot = Path.Combine(
+            Path.GetTempPath(),
+            $"Circuids.Pulse.{Guid.NewGuid():N}");
+        var resultsDirectory = Path.Combine(temporaryRoot, "App-owned TestResults");
+
+        try
+        {
+            var report = await RunAsync(p =>
+            {
+                p.ResultsDirectory = resultsDirectory;
+                p.AddSuite<PassingSuite>();
+            });
+
+            Assert.True(report.Success);
+            Assert.True(Directory.Exists(resultsDirectory));
+        }
+        finally
+        {
+            if (Directory.Exists(temporaryRoot))
+                Directory.Delete(temporaryRoot, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Suite_with_DI_dependency_is_resolved_via_ActivatorUtilities()
     {
         var services = new ServiceCollection();

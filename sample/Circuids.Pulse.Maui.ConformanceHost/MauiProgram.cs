@@ -26,6 +26,10 @@ public static class MauiProgram
         {
             p.AssignedPlatform = "MAUI";
             p.DefaultTestTimeout = TimeSpan.FromSeconds(10);
+            p.ResultsDirectory = Path.Combine(
+                FileSystem.Current.AppDataDirectory,
+                "Pulse",
+                "TestResults");
             p.AddSuite<MauiRuntimeBoundarySuite>();
             p.AddSuite<MauiDispatcherBoundarySuite>();
             p.AddSuite<MauiDeviceBoundarySuite>();
