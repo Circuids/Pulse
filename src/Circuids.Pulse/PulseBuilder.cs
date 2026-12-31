@@ -32,6 +32,13 @@ public sealed class PulseBuilder
     public string? AssignedPlatform { get; set; }
 
     /// <summary>
+    /// Optional writable directory for Microsoft.Testing.Platform results. Embedded hosts whose
+    /// application directory is read-only should provide an absolute path owned by the app.
+    /// When unset, the host keeps Microsoft.Testing.Platform's default results directory.
+    /// </summary>
+    public string? ResultsDirectory { get; set; }
+
+    /// <summary>
     /// Default cooperative timeout applied to tests that don't set
     /// <see cref="PulseCaseAttribute.TimeoutMs"/> or <see cref="PulseMatrixAttribute.TimeoutMs"/>.
     /// <see langword="null"/> (the default) means "no clock". Enforcement requires the test
