@@ -11,9 +11,6 @@ namespace Circuids.Pulse.Internal;
 /// </summary>
 internal sealed class TestExecutor : ITestExecutor
 {
-    // --no-banner suppresses MTP's CLI banner; Pulse is embedded, not a console app.
-    private static readonly string[] HostArgs = ["--no-banner"];
-
     private readonly IServiceProvider _services;
     private readonly PulseBuilder _builder;
     private readonly PulseRunCoordinator _runCoordinator;
@@ -52,7 +49,15 @@ internal sealed class TestExecutor : ITestExecutor
             Environment = environment,
         };
 
-        var appBuilder = await TestApplication.CreateBuilderAsync(HostArgs).ConfigureAwait(false);
+        // Pulse is embedded rather than console-hosted, so suppress MTP's banner.
+        var hostArgs = new List<string> { "--no-banner" };
+        if (!string.IsNullOrWhiteSpace(_builder.ResultsDirectory))
+        {
+            hostArgs.Add("--results-directory");
+            hostArgs.Add(_builder.ResultsDirectory);
+        }
+
+        var appBuilder = await TestApplication.CreateBuilderAsync(hostArgs.ToArray()).ConfigureAwait(false);
 
         appBuilder.RegisterTestFramework(
             _ => new PulseTestFrameworkCapabilities(),
